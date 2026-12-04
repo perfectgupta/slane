@@ -5,12 +5,15 @@
  */
 
 import { useForm } from "react-hook-form";
-import { Lightbulb } from "lucide-react";
-import { Button } from "@plane/propel/button";
-import { TOAST_TYPE, setToast } from "@plane/propel/toast";
-import type { IFormattedInstanceConfiguration, TInstanceAIConfigurationKeys } from "@plane/types";
+import { ThoughtsOutline } from "@makeplane/propel/icons";
+import { Button } from "@makeplane/propel/components/button";
+import type {
+  IFormattedInstanceConfiguration,
+  TInstanceAIConfigurationKeys,
+} from "@plane/types";
 // components
 import { ControllerInput } from "@/components/common/controller-input";
+import { setToast } from "@plane/blocks/toast";
 // hooks
 import { useInstance } from "@/hooks/store";
 
@@ -47,7 +50,52 @@ export function InstanceAIForm(props: IInstanceAIForm) {
     },
   });
 
-  const selectedProvider = watch("LLM_PROVIDER") || "ollama";
+  const aiFormFields: TControllerInputFormField<AIFormValues>[] = [
+    {
+      key: "LLM_MODEL",
+      type: "text",
+      label: "LLM Model",
+      description: (
+        <>
+          Choose an OpenAI engine.{" "}
+          <a
+            href="https://platform.openai.com/docs/models/overview"
+            target="_blank"
+            className="text-accent-primary hover:underline"
+            rel="noreferrer"
+            aria-label="OpenAI models documentation"
+          >
+            Learn more
+          </a>
+        </>
+      ),
+      placeholder: "gpt-4o-mini",
+      error: Boolean(errors.LLM_MODEL),
+      required: false,
+    },
+    {
+      key: "LLM_API_KEY",
+      type: "password",
+      label: "API key",
+      description: (
+        <>
+          You will find your API key{" "}
+          <a
+            href="https://platform.openai.com/api-keys"
+            target="_blank"
+            className="text-accent-primary hover:underline"
+            rel="noreferrer"
+            aria-label="OpenAI API keys page"
+          >
+            here.
+          </a>
+        </>
+      ),
+      placeholder: "sk-asddassdfasdefqsdfasd23das3dasdcasd",
+      error: Boolean(errors.LLM_API_KEY),
+      required: false,
+    },
+  ];
 
   const onSubmit = async (formData: AIFormValues) => {
     const payload: Partial<AIFormValues> = { ...formData };
@@ -55,10 +103,10 @@ export function InstanceAIForm(props: IInstanceAIForm) {
     await updateInstanceConfigurations(payload)
       .then(() =>
         setToast({
-          type: TOAST_TYPE.SUCCESS,
+          type: "success",
           title: "Success",
           message: "AI Settings updated successfully",
-        })
+        }),
       )
       .catch((err) => console.error(err));
   };
@@ -67,14 +115,18 @@ export function InstanceAIForm(props: IInstanceAIForm) {
     <div className="space-y-8">
       <div className="space-y-3">
         <div>
-          <div className="pb-1 text-18 font-medium text-primary">LLM Integration</div>
-          <div className="text-13 font-regular text-tertiary">Configure your global instance LLM provider.</div>
+          <div className="pb-1 text-h6-medium text-primary">OpenAI</div>
+          <div className="text-body-sm-regular text-tertiary">
+            If you use ChatGPT, this is for you.
+          </div>
         </div>
 
         <div className="grid w-full grid-cols-1 items-start gap-x-12 gap-y-8 lg:grid-cols-3">
           {/* Provider Selection */}
           <div className="space-y-2">
-            <label className="text-13 font-medium text-secondary">LLM Provider</label>
+            <label className="text-13 font-medium text-secondary">
+              LLM Provider
+            </label>
             <select
               {...control.register("LLM_PROVIDER")}
               className="border-custom-border-200 bg-custom-background-100 text-sm focus:border-accent-primary h-10 w-full rounded border px-3 focus:outline-none"
@@ -85,7 +137,9 @@ export function InstanceAIForm(props: IInstanceAIForm) {
                 </option>
               ))}
             </select>
-            <div className="text-xs text-tertiary">Select the model framework provider.</div>
+            <div className="text-xs text-tertiary">
+              Select the model framework provider.
+            </div>
           </div>
 
           {/* Text Input for Model */}
@@ -107,7 +161,11 @@ export function InstanceAIForm(props: IInstanceAIForm) {
             name="LLM_API_KEY"
             label="API Key"
             description="Enter the secure API authorization key matching your selected provider."
-            placeholder={selectedProvider === "ollama" ? "Not required for default local setups" : "sk-..."}
+            placeholder={
+              selectedProvider === "ollama"
+                ? "Not required for default local setups"
+                : "sk-..."
+            }
             error={Boolean(errors.LLM_API_KEY)}
             required={selectedProvider !== "ollama"}
           />
@@ -115,15 +173,23 @@ export function InstanceAIForm(props: IInstanceAIForm) {
       </div>
 
       <div className="flex flex-col items-start gap-4">
-        <Button variant="primary" size="lg" onClick={handleSubmit(onSubmit)} loading={isSubmitting}>
-          {isSubmitting ? "Saving" : "Save changes"}
-        </Button>
+        <Button
+          variant="primary"
+          size="md"
+          stretch="auto"
+          onClick={handleSubmit(onSubmit)}
+          loading={isSubmitting}
+          label={isSubmitting ? "Saving" : "Save changes"}
+        />
 
         <div className="relative inline-flex items-center gap-1.5 rounded-sm border border-accent-subtle bg-accent-subtle px-4 py-2 text-caption-sm-regular text-accent-secondary">
-          <Lightbulb className="size-4" />
+          <ThoughtsOutline className="size-4" />
           <div>
             If you have a preferred AI models vendor, please get in{" "}
-            <a className="font-medium underline" href="https://plane.so/contact">
+            <a
+              className="font-medium underline"
+              href="https://plane.so/contact"
+            >
               touch with us.
             </a>
           </div>

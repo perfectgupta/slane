@@ -1,0 +1,43 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import Link from "next/link";
+// hooks
+import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { useUser } from "@/hooks/store/user";
+
+type TIssueUser = {
+  activityId: string;
+  customUserName?: string;
+};
+
+export function IssueCreatorDisplay(props: TIssueUser) {
+  const { activityId, customUserName } = props;
+  // hooks
+  const {
+    activity: { getActivityById },
+  } = useIssueDetail();
+
+  const activity = getActivityById(activityId);
+  const { data: currentUser } = useUser();
+
+  if (!activity) return <></>;
+
+  return (
+    <>
+      {customUserName ? (
+        <span className="text-primary">{customUserName || "Plane"}</span>
+      ) : (
+        <Link
+          href={`/${activity?.workspace_detail?.slug}/profile/${activity?.actor_detail?.id}`}
+          className="text-primary hover:underline"
+        >
+          {activity.actor_detail?.display_name} {currentUser?.id == activity.actor_detail.id ? "(you)" : ""}
+        </Link>
+      )}
+    </>
+  );
+}

@@ -5,7 +5,6 @@
 # Python imports
 from urllib.parse import urlencode, urljoin
 import uuid
-from zxcvbn import zxcvbn
 
 # Django imports
 from django.http import HttpResponseRedirect
@@ -34,6 +33,8 @@ from plane.db.models import User, Profile
 from plane.utils.cache import cache_response, invalidate_cache
 from plane.authentication.utils.login import user_login
 from plane.authentication.utils.host import base_host, user_ip
+from plane.authentication.rate_limit import throttle_auth_redirect
+from plane.authentication.utils.password import is_password_strong
 from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
     AuthenticationException,
@@ -90,6 +91,7 @@ class InstanceAdminEndpoint(BaseAPIView):
 class InstanceAdminSignUpEndpoint(View):
     permission_classes = [AllowAny]
 
+    @throttle_auth_redirect(is_admin=True)
     @invalidate_cache(path="/api/instances/", user=False)
     def post(self, request):
         # Check instance first (outside the transaction — no need to lock yet)
@@ -192,8 +194,7 @@ class InstanceAdminSignUpEndpoint(View):
             )
             return HttpResponseRedirect(url)
         else:
-            results = zxcvbn(password)
-            if results["score"] < 3:
+            if not is_password_strong(password):
                 exc = AuthenticationException(
                     error_code=AUTHENTICATION_ERROR_CODES["PASSWORD_TOO_WEAK"],
                     error_message="PASSWORD_TOO_WEAK",
@@ -269,6 +270,7 @@ class InstanceAdminSignUpEndpoint(View):
 class InstanceAdminSignInEndpoint(View):
     permission_classes = [AllowAny]
 
+    @throttle_auth_redirect(is_admin=True)
     @invalidate_cache(path="/api/instances/", user=False)
     def post(self, request):
         # Check instance first
@@ -325,6 +327,25 @@ class InstanceAdminSignInEndpoint(View):
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["ADMIN_USER_DOES_NOT_EXIST"],
                 error_message="ADMIN_USER_DOES_NOT_EXIST",
+                payload={"email": email},
+            )
+            url = urljoin(
+                base_host(request=request, is_admin=True),
+                "?" + urlencode(exc.get_error_dict()),
+            )
+            return HttpResponseRedirect(url)
+
+        # Reject bot service accounts (defense-in-depth for the same intent as
+        # BOT_USER_LOGIN_FORBIDDEN on the app/space flow). Bots are internal
+        # identities that act only via API tokens and must never sign in to the
+        # admin console. A bot is never registered as an InstanceAdmin, so this
+        # is not reachable today, but the guard closes the path regardless.
+        # Reuse ADMIN_AUTHENTICATION_FAILED so no bot-specific admin error code
+        # is disclosed to the caller.
+        if user.is_bot:
+            exc = AuthenticationException(
+                error_code=AUTHENTICATION_ERROR_CODES["ADMIN_AUTHENTICATION_FAILED"],
+                error_message="ADMIN_AUTHENTICATION_FAILED",
                 payload={"email": email},
             )
             url = urljoin(
