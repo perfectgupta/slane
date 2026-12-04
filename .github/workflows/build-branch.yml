@@ -64,8 +64,6 @@ jobs:
     steps:
       - id: set_env_variables
         name: Set Environment Variables
-        # Workflow inputs and the ref name are read as shell variables (set in the
-        # workflow-level env) and never expanded into the script by Actions.
         run: |
           BR_NAME=$( echo "${{ env.TARGET_BRANCH }}" |sed 's/[^a-zA-Z0-9.-]//g')
           echo "TARGET_BRANCH=$BR_NAME" >> $GITHUB_OUTPUT
@@ -103,10 +101,6 @@ jobs:
     name: Build-Push Admin Docker Image
     runs-on: ubuntu-24.04-arm
     needs: [branch_build_setup]
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.branch_build_setup.outputs.gh_build_matrix) }}
     steps:
       - uses: actions/checkout@v4
       - name: Set up Docker Buildx
@@ -136,10 +130,6 @@ jobs:
     name: Build-Push Web Docker Image
     runs-on: ubuntu-24.04-arm
     needs: [branch_build_setup]
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.branch_build_setup.outputs.gh_build_matrix) }}
     steps:
       - uses: actions/checkout@v4
       - name: Set up Docker Buildx
@@ -169,10 +159,6 @@ jobs:
     name: Build-Push Space Docker Image
     runs-on: ubuntu-24.04-arm
     needs: [branch_build_setup]
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.branch_build_setup.outputs.gh_build_matrix) }}
     steps:
       - uses: actions/checkout@v4
       - name: Set up Docker Buildx
@@ -202,10 +188,6 @@ jobs:
     name: Build-Push Live Docker Image
     runs-on: ubuntu-24.04-arm
     needs: [branch_build_setup]
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.branch_build_setup.outputs.gh_build_matrix) }}
     steps:
       - uses: actions/checkout@v4
       - name: Set up Docker Buildx
@@ -235,10 +217,6 @@ jobs:
     name: Build-Push API Server Docker Image
     runs-on: ubuntu-24.04-arm
     needs: [branch_build_setup]
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.branch_build_setup.outputs.gh_build_matrix) }}
     steps:
       - uses: actions/checkout@v4
       - name: Set up Docker Buildx
