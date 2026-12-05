@@ -130,7 +130,6 @@ export function PageRenderer(props: Props) {
                     disabledExtensions={disabledExtensions}
                     extendedEditorProps={extendedEditorProps}
                     flaggedExtensions={flaggedExtensions}
-                    aiHandler={aiHandler}
                   />
                 )}
                 <BlockMenu
