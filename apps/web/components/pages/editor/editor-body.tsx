@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { LIVE_BASE_PATH, LIVE_BASE_URL } from "@plane/constants";
@@ -13,18 +13,13 @@ import type {
   CollaborationState,
   EditorRefApi,
   EditorTitleRefApi,
-  TAIMenuProps,
   TDisplayConfig,
   TFileHandler,
   TRealtimeConfig,
   TServerHandler,
 } from "@plane/editor";
 import { useTranslation } from "@plane/i18n";
-import type {
-  TSearchEntityRequestPayload,
-  TSearchResponse,
-  TWebhookConnectionQueryParams,
-} from "@plane/types";
+import type { TSearchEntityRequestPayload, TSearchResponse, TWebhookConnectionQueryParams } from "@plane/types";
 import { ERowVariant, Row } from "@plane/blocks/layout";
 import { cn, generateRandomColor, hslToHex } from "@plane/utils";
 // components
@@ -32,7 +27,7 @@ import { EditorMentionsRoot } from "@/components/editor/embeds/mentions";
 // hooks
 import { useEditorMention } from "@/hooks/editor";
 import { useMember } from "@/hooks/store/use-member";
-import { useWorkspace } from "@/hooks/store/use-workspace";
+// import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser } from "@/hooks/store/user";
 import { usePageFilters } from "@/hooks/use-page-filters";
 import { useParseEditorContent } from "@/hooks/use-parse-editor-content";
@@ -48,16 +43,13 @@ import type { TPageInstance } from "@/store/pages/base-page";
 import { PageContentLoader } from "../loaders/page-content-loader";
 import { PageEditorHeaderRoot } from "./header";
 import { PageContentBrowser } from "./summary";
-import { EditorAIMenu } from "./ai/menu";
 
 export type TEditorBodyConfig = {
   fileHandler: TFileHandler;
 };
 
 export type TEditorBodyHandlers = {
-  fetchEntity: (
-    payload: TSearchEntityRequestPayload,
-  ) => Promise<TSearchResponse>;
+  fetchEntity: (payload: TSearchEntityRequestPayload) => Promise<TSearchResponse>;
   getRedirectionLink: (pageId?: string) => string;
 };
 
@@ -85,13 +77,10 @@ type Props = {
  * (`ssr: false` in react-router.config.ts), so this never runs without a window, and the first
  * render already gets the config instead of switching to it after mount.
  */
-function buildRealtimeConfig(
-  webhookConnectionParams: TWebhookConnectionQueryParams,
-): TRealtimeConfig | undefined {
+function buildRealtimeConfig(webhookConnectionParams: TWebhookConnectionQueryParams): TRealtimeConfig | undefined {
   // Construct the WebSocket Collaboration URL
   try {
-    const LIVE_SERVER_BASE_URL =
-      LIVE_BASE_URL?.trim() || window.location.origin;
+    const LIVE_SERVER_BASE_URL = LIVE_BASE_URL?.trim() || window.location.origin;
     const WS_LIVE_URL = new URL(LIVE_SERVER_BASE_URL);
     const isSecureEnvironment = window.location.protocol === "https:";
     WS_LIVE_URL.protocol = isSecureEnvironment ? "wss" : "ws";
@@ -135,7 +124,7 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
   const titleEditorRef = useRef<EditorTitleRefApi>(null);
   // store hooks
   const { data: currentUser } = useUser();
-  const { getWorkspaceBySlug } = useWorkspace();
+  // const { getWorkspaceBySlug } = useWorkspace();
   const { getUserDetails } = useMember();
   // derived values
   const {
@@ -144,7 +133,7 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
     editor: { editorRef, updateAssetsList },
     setSyncingStatus,
   } = page;
-  const workspaceId = getWorkspaceBySlug(workspaceSlug)?.id ?? "";
+  // const workspaceId = getWorkspaceBySlug(workspaceSlug)?.id ?? "";
   // use editor mention
   const { fetchMentions } = useEditorMention({
     enableAdvancedMentions: true,
@@ -172,7 +161,7 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
       fontStyle,
       wideLayout: isFullWidth,
     }),
-    [fontSize, fontStyle, isFullWidth],
+    [fontSize, fontStyle, isFullWidth]
   );
 
   // Use the new hook to handle page events
@@ -193,20 +182,6 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
     });
   }, [pageId, setSyncingStatus, onCollaborationStateChange]);
 
-  const getAIMenu = useCallback(
-    ({ isOpen, onClose }: TAIMenuProps) => (
-      <EditorAIMenu
-        editorRef={editorRef}
-        isOpen={isOpen}
-        onClose={onClose}
-        workspaceId={workspaceId}
-        workspaceSlug={workspaceSlug}
-        pageTitle={page.name}
-      />
-    ),
-    [editorRef, workspaceId, workspaceSlug, page.name],
-  );
-
   const serverHandler: TServerHandler = useMemo(
     () => ({
       onStateChange: (state) => {
@@ -225,13 +200,10 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
         }
       },
     }),
-    [setSyncingStatus, onCollaborationStateChange],
+    [setSyncingStatus, onCollaborationStateChange]
   );
 
-  const realtimeConfig = useMemo(
-    () => buildRealtimeConfig(webhookConnectionParams),
-    [webhookConnectionParams],
-  );
+  const realtimeConfig = useMemo(() => buildRealtimeConfig(webhookConnectionParams), [webhookConnectionParams]);
 
   const userConfig = useMemo(
     () => ({
@@ -239,30 +211,26 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
       name: currentUser?.display_name ?? "",
       color: hslToHex(generateRandomColor(currentUser?.id ?? "")),
     }),
-    [currentUser?.display_name, currentUser?.id],
+    [currentUser?.display_name, currentUser?.id]
   );
 
   const blockWidthClassName = cn(
     "mx-auto block w-full max-w-[720px] bg-transparent transition-all duration-200 ease-in-out",
     {
       "max-w-[1152px]": isFullWidth,
-    },
+    }
   );
 
   const isPageLoading = pageId === undefined || !realtimeConfig;
 
-  if (isPageLoading)
-    return <PageContentLoader className={blockWidthClassName} />;
+  if (isPageLoading) return <PageContentLoader className={blockWidthClassName} />;
 
   return (
     <Row
       className="vertical-scrollbar relative scrollbar-md flex size-full flex-col overflow-x-hidden overflow-y-auto duration-200"
       variant={ERowVariant.HUGGING}
     >
-      <div
-        id="page-content-container"
-        className="relative w-full flex-shrink-0"
-      >
+      <div id="page-content-container" className="relative w-full flex-shrink-0">
         {/* table of content */}
         {!isNavigationPaneOpen && (
           <div className="page-summary-container pointer-events-none absolute top-[64px] right-0 z-[5] h-full">
@@ -276,17 +244,10 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
                   aria-label={t("page_navigation_pane.outline_floating_button")}
                   onClick={handleOpenNavigationPane}
                 >
-                  <PageContentBrowser
-                    className="overflow-y-auto"
-                    editorRef={editorRef}
-                    showOutline
-                  />
+                  <PageContentBrowser className="overflow-y-auto" editorRef={editorRef} showOutline />
                 </div>
                 <div className="vertical-scrollbar pointer-events-none absolute top-0 right-0 scrollbar-sm max-h-[70vh] w-52 translate-x-1/2 overflow-y-scroll rounded-sm bg-surface-2 p-4 whitespace-nowrap opacity-0 transition-all duration-300 group-hover/page-toc:pointer-events-auto group-hover/page-toc:-translate-x-1/4 group-hover/page-toc:opacity-100">
-                  <PageContentBrowser
-                    className="overflow-y-auto"
-                    editorRef={editorRef}
-                  />
+                  <PageContentBrowser className="overflow-y-auto" editorRef={editorRef} />
                 </div>
               </div>
             </div>
@@ -326,9 +287,6 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
             user={userConfig}
             disabledExtensions={documentEditorExtensions.disabled}
             flaggedExtensions={documentEditorExtensions.flagged}
-            aiHandler={{
-              menu: getAIMenu,
-            }}
             onAssetChange={updateAssetsList}
             extendedEditorProps={extendedEditorProps}
             isFetchingFallbackBinary={isFetchingFallbackBinary}

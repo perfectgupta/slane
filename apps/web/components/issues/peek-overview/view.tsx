@@ -31,7 +31,7 @@ import { IssuePeekOverviewHeader } from "./header";
 import { PeekOverviewIssueDetails } from "./issue-detail";
 import { IssuePeekOverviewLoader } from "./loader";
 import { PeekOverviewProperties } from "./properties";
-import { StandaloneTimeLogFeed } from "../issue-detail/issue-time-log/time-log-activity";
+import { StandaloneTimeLogFeed } from "@/core/components/issues/issue-detail/issue-time-log/time-log-activity";
 
 interface IIssueView {
   workspaceSlug: string;
@@ -145,7 +145,7 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
     <div className="w-full text-body-sm-regular">
       {/* Modal mode dims the page behind the peek; a press on it closes the peek like any outside click. */}
       {issueId && !embedIssue && peekMode === "modal" && (
-        <div aria-hidden className="absolute inset-0 z-[25] bg-backdrop transition-opacity duration-300" />
+        <div aria-hidden className="absolute inset-0 z-25 bg-backdrop transition-opacity duration-300" />
       )}
       {issueId && (
         <div
