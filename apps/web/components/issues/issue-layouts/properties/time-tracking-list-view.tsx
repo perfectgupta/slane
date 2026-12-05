@@ -12,9 +12,9 @@ import { Play, Pause, AlarmClockPlus } from "lucide-react";
 import { cn } from "@plane/utils";
 // i18n
 // ui
-import { Tooltip } from "@plane/propel/tooltip";
+import { Tooltip } from "@makeplane/propel/components/tooltip";
 // hooks
-import { usePlatformOS } from "@/hooks/use-platform-os";
+// import { usePlatformOS } from "@/hooks/use-platform-os";
 // services
 import { IssueService } from "@/services/issue";
 // components
@@ -49,14 +49,14 @@ export const IssueTimelogPropertyListView = observer(function IssueTimelogProper
     issue,
     disabled,
     buttonVariant = "border-with-text",
-    renderByDefault = true,
+    // renderByDefault = true,
     className,
   } = props;
 
   const [isManualModalOpen, setIsManualModalOpen] = useState<boolean>(false);
 
   // hooks
-  const { isMobile } = usePlatformOS();
+  // const { isMobile } = usePlatformOS();
 
   // Extract ID and Start Time safely (Flat vs Nested)
   const activeLogId = issue?.running_time_log?.id || issue?.running_time_log_id;
@@ -143,10 +143,10 @@ export const IssueTimelogPropertyListView = observer(function IssueTimelogProper
   return (
     <>
       <Tooltip
-        tooltipHeading={"Time Tracking"}
-        tooltipContent={formatDuration(displaySeconds)}
-        isMobile={isMobile}
-        renderByDefault={renderByDefault}
+        label={"Time Tracking"}
+        // tooltipContent={formatDuration(displaySeconds)}
+        // isMobile={isMobile}
+        // renderByDefault={renderByDefault}
       >
         <div
           className={cn(

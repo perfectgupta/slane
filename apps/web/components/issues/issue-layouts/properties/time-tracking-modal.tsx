@@ -1,7 +1,8 @@
 import { IssueService } from "@/services/issue";
-import { Button } from "@plane/propel/button";
+import { Button } from "@makeplane/propel/components/button";
+import { Input } from "@makeplane/propel/components/input";
+import { Dialog } from "@makeplane/propel/components/dialog";
 import type { TIssue } from "@plane/types";
-import { EModalWidth, Input, ModalCore } from "@plane/ui";
 import { runInAction } from "mobx";
 import { useState } from "react";
 
@@ -71,7 +72,13 @@ export const ManualTimeLogModal = ({ isOpen, onClose, workspaceSlug, issue }: Ma
   };
 
   return (
-    <ModalCore isOpen={isOpen} handleClose={onClose} width={EModalWidth.MD} key={issue?.id} outsideClick="true">
+    <Dialog
+      open={isOpen}
+      onOpenChange={onClose}
+      // width={EModalWidth.MD}
+      key={issue?.id}
+      // outsideClick="true"
+    >
       <div className="flex flex-col gap-4 p-5">
         <h3 className="text-xl text-custom-text-100 font-medium">Log Time</h3>
 
@@ -81,7 +88,8 @@ export const ManualTimeLogModal = ({ isOpen, onClose, workspaceSlug, issue }: Ma
             placeholder="e.g. 1h 30m"
             value={timeString}
             onChange={(e) => setTimeString(e.target.value.replace('"', ""))}
-            className="w-full"
+            width={"100%"}
+            size={"md"}
           />
           <div className="text-custom-text-300 mt-4 flex items-center justify-between text-14">
             <span>
@@ -91,13 +99,23 @@ export const ManualTimeLogModal = ({ isOpen, onClose, workspaceSlug, issue }: Ma
         </div>
       </div>
       <div className="flex justify-end gap-2 border-t-[0.5px] border-subtle px-5 py-4">
-        <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
-          Cancel
-        </Button>
-        <Button variant="primary" onClick={handleSubmit} disabled={parsedSeconds <= 0 || isSubmitting}>
-          {isSubmitting ? "Saving..." : "Save"}
-        </Button>
+        <Button
+          label="Cancel"
+          variant="secondary"
+          onClick={onClose}
+          disabled={isSubmitting}
+          size={"sm"}
+          stretch={"auto"}
+        />
+        <Button
+          label={isSubmitting ? "Saving..." : "Save"}
+          variant="primary"
+          onClick={handleSubmit}
+          disabled={parsedSeconds <= 0 || isSubmitting}
+          size={"sm"}
+          stretch={"auto"}
+        />
       </div>
-    </ModalCore>
+    </Dialog>
   );
 };
