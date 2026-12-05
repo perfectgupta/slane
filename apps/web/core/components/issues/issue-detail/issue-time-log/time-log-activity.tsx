@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { runInAction } from "mobx";
 import { Clock, Pencil, Timer, Trash2 } from "lucide-react";
@@ -14,10 +14,23 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // services
 import { IssueService } from "@/services/issue";
 // UI wrapper
-import { Button } from "@plane/propel/button";
-import { EModalWidth, Input, ModalCore } from "@plane/ui";
+// import { EModalWidth, Input, ModalCore } from "@plane/ui";
 import { renderFormattedTime, renderFormattedDate } from "@plane/utils";
 import { useUser } from "@/hooks/store/user";
+import {
+  AlertDialog,
+  AlertDialogActions,
+  AlertDialogBody,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogIntro,
+  AlertDialogTitle,
+} from "@makeplane/propel/components/alert-dialog";
+import { AlertDialogIcon as AlertDialogIconSlot } from "@makeplane/propel/elements/alert-dialog";
+import { Button } from "@makeplane/propel/components/button";
+import { Input } from "@makeplane/propel/elements/input";
 
 const issueService = new IssueService();
 
@@ -333,35 +346,67 @@ const EditTimeLogModal = ({ isOpen, onClose, logData, workspaceSlug, projectId, 
   };
 
   return (
-    <ModalCore isOpen={isOpen} handleClose={onClose} width={EModalWidth.MD}>
-      <div className="flex flex-col gap-4 p-5">
-        <h3 className="text-xl text-custom-text-100 font-medium">Edit Time Log</h3>
-        <div>
-          <Input
-            type="text"
-            placeholder="e.g. 1h 30m"
-            value={timeString}
-            onChange={(e) => setTimeString(e.target.value)}
-            className="w-full"
-          />
-          <div className="text-xs text-custom-text-300 mt-2 flex items-center justify-between">
-            <span>
-              Use <strong>h</strong>, <strong>m</strong>, and <strong>s</strong>
-            </span>
+    <AlertDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (open) return;
+        if (isSubmitting) return;
+        onClose();
+      }}
+    >
+      <AlertDialogContent data-prevent-outside-click>
+        <AlertDialogBody>
+          <AlertDialogHeader>
+            <AlertDialogIconSlot variant="info">
+              <Clock className="h-4 w-4" />
+            </AlertDialogIconSlot>
+            <AlertDialogIntro>
+              <AlertDialogTitle>Edit time log</AlertDialogTitle>
+              <AlertDialogDescription>Enter the new duration using h, m, and s (e.g. 1h 30m).</AlertDialogDescription>
+            </AlertDialogIntro>
+          </AlertDialogHeader>
+
+          <div className="mt-4">
+            <Input
+              type="text"
+              placeholder="e.g. 1h 30m"
+              value={timeString}
+              onChange={(e) => setTimeString(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && parsedSeconds > 0 && !isSubmitting) {
+                  void handleSubmit();
+                }
+              }}
+              width="100%"
+              size="md"
+              autoFocus
+            />
             {parsedSeconds > 0 && (
-              <span className="text-accent-primary">New duration: {formatDuration(parsedSeconds)}</span>
+              <div className="text-xs mt-2 text-accent-primary">New duration: {formatDuration(parsedSeconds)}</div>
             )}
           </div>
-        </div>
-      </div>
-      <div className="flex justify-end gap-2 border-t-[0.5px] border-subtle px-5 py-4">
-        <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
-          Cancel
-        </Button>
-        <Button variant="primary" onClick={handleSubmit} disabled={parsedSeconds <= 0 || isSubmitting}>
-          {isSubmitting ? "Saving..." : "Save"}
-        </Button>
-      </div>
-    </ModalCore>
+        </AlertDialogBody>
+
+        <AlertDialogActions>
+          <Button
+            variant="secondary"
+            size="md"
+            stretch="auto"
+            label="Cancel"
+            disabled={isSubmitting}
+            render={<AlertDialogClose />}
+          />
+          <Button
+            variant="primary"
+            size="md"
+            stretch="auto"
+            onClick={() => void handleSubmit()}
+            disabled={parsedSeconds <= 0}
+            loading={isSubmitting}
+            label={isSubmitting ? "Saving..." : "Save"}
+          />
+        </AlertDialogActions>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 };
